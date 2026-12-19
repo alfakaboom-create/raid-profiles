@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Raid Profiles</title>
+<style>
+	:root {
+		--bg: #0f1115;
+		--panel: #171a21;
+		--panel-2: #1e222b;
+		--line: #2a2f3a;
+		--text: #e6e8ee;
+		--muted: #9aa1b1;
+		--accent: #f0b232;
+		--good: #5fd47a;
+		--warn: #f0a05a;
+		--radius: 10px;
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--text);
+		font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	}
+	a { color: inherit; }
+	.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+
+	header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 18px; }
+	h1 { margin: 0; font-size: 28px; letter-spacing: .2px; }
+	.updated { color: var(--muted); font-size: 14px; }
+
+	.howto {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius);
+		padding: 14px 18px;
+		margin-bottom: 20px;
+	}
+	.howto h2 { margin: 0 0 6px; font-size: 16px; }
+	.howto ol { margin: 0; padding-left: 20px; }
+	.howto li { margin: 2px 0; }
+	.howto .note { color: var(--muted); font-size: 13.5px; margin: 8px 0 0; }
+	kbd {
+		background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
+		padding: 0 5px; font: 600 13px/1.6 inherit;
+	}
+
+	.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+	.toolbar input, .toolbar select {
+		background: var(--panel); color: var(--text); border: 1px solid var(--line);
+		border-radius: 8px; padding: 9px 12px; font: inherit;
+	}
+	.toolbar input { flex: 1 1 240px; min-width: 0; }
+	.toolbar input:focus, .toolbar select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+	.count { color: var(--muted); font-size: 14px; margin-left: auto; }
+
+	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+	.card {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-top: 3px solid var(--class, #888);
+		border-radius: var(--radius);
+		padding: 14px 16px;
+		display: flex; flex-direction: column; gap: 10px;
+	}
+	.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+	.name { font-size: 18px; font-weight: 650; color: var(--class, #fff); margin: 0; }
+	.sub { color: var(--muted); font-size: 13.5px; }
+	.seen { color: var(--muted); font-size: 12.5px; white-space: nowrap; text-align: right; }
+	.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+	.badge {
+		font-size: 12px; padding: 2px 8px; border-radius: 99px;
+		background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+	}
+	.badge.good { color: var(--good); border-color: #2c5a37; }
+	.badge.warn { color: var(--warn); border-color: #5f4426; }
+	.actions { display: flex; gap: 8px; align-items: center; }
+	.btn {
+		display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+		background: var(--accent); color: #1a1406; text-decoration: none;
+		font-weight: 650; padding: 8px 14px; border-radius: 8px; border: 0;
+	}
+	.btn:hover { filter: brightness(1.08); }
+	.btn:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+	details { border-top: 1px solid var(--line); padding-top: 8px; }
+	summary { cursor: pointer; color: var(--muted); font-size: 13.5px; user-select: none; }
+	summary:hover { color: var(--text); }
+	.gear { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+	.gear li { display: grid; grid-template-columns: 82px 1fr; gap: 8px; font-size: 13.5px; }
+	.gear .slot { color: var(--muted); }
+	.gear a { text-decoration: none; }
+	.gear a:hover { text-decoration: underline; }
+	.ench { color: var(--good); font-size: 12px; margin-left: 4px; }
+	.q0 { color: #9d9d9d; } .q1 { color: #ffffff; } .q2 { color: #1eff00; } .q3 { color: #0070dd; }
+	.q4 { color: #a335ee; } .q5 { color: #ff8000; } .q6 { color: #e6cc80; }
+
+	.empty { color: var(--muted); text-align: center; padding: 50px 0; }
+	footer { color: var(--muted); font-size: 12.5px; margin-top: 34px; text-align: center; }
+	@media (max-width: 520px) {
+		h1 { font-size: 23px; }
+		.grid { grid-template-columns: 1fr; }
+	}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header>
+		<h1 id="title">Raid Profiles</h1>
+		<span class="updated" id="updated"></span>
+	</header>
+
+	<section class="howto" aria-labelledby="howto-title">
+		<h2 id="howto-title">How to open your character in WoWSims</h2>
+		<ol>
+			<li>Find your name below and click <b>Open in WoWSims</b>.</li>
+			<li>WoWSims shows a box called <b>Import from link</b>. Leave <b>Gear</b> and <b>Talents</b> ticked and click <kbd>Import</kbd>.</li>
+			<li>Your gear (and talents, if we have them) are loaded. Click <b>Simulate</b>, or try other items.</li>
+		</ol>
+		<p class="note">Importing replaces what you had saved in WoWSims for that spec. Untick anything you want to keep.
+			Profiles come from the raid leader's LootScope addon and update after raids. Race isn't included, so set it in WoWSims if it matters.</p>
+	</section>
+
+	<div class="toolbar">
+		<input id="search" type="search" placeholder="Search a name…" aria-label="Search a name">
+		<select id="classFilter" aria-label="Filter by class"><option value="">All classes</option></select>
+		<select id="sort" aria-label="Sort">
+			<option value="class">Sort by class</option>
+			<option value="name">Sort by name</option>
+			<option value="seen">Most recently seen</option>
+		</select>
+		<span class="count" id="count"></span>
+	</div>
+
+	<main class="grid" id="grid"></main>
+	<p class="empty" id="empty" hidden>No one matches.</p>
+
+	<footer>Built by LootScope. Item tooltips by Wowhead. Simulations by WoWSims.</footer>
+</div>
+
+<script>
+const DATA = {"title":"Raid Profiles","updated":1797676153,"days":0,"people":[{"name":"Vegan","fullName":"Vegan Gluttony","realm":"","class":"druid","race":"Tauren","level":20,"page":"druid/feralcat","spec":"Feral (Cat)","specKnown":true,"talents":"-5023000212001","seen":1797673166,"talentsSeen":1797673166,"link":"https://www.wowsims.com/forever/druid/feralcat/?i=gt#eJyTShbglvLjYuG4sYUfSE7eKsjFzLG6FEg8UgESvUJA4mUhUOYcWL4HSDJzfLIAMqeDmdPiIAQDEDJz7E0FMXYx8emaGhgZGxgYGBkaGRgYAgBoLBU3","items":[{"slot":"Head","id":252504,"enchant":false,"name":"Brawler\u0027s Leather Hood","quality":3},{"slot":"Neck","id":285331,"enchant":false,"name":"Mark of the Pack Leader","quality":3},{"slot":"Shoulder","id":15019,"enchant":false,"name":"Lupine Mantle","quality":1},{"slot":"Back","id":4706,"enchant":false,"name":"Lambent Scale Cloak","quality":2},{"slot":"Chest","id":2317,"enchant":false,"name":"Dark Leather Tunic","quality":2},{"slot":"Wrist","id":14569,"enchant":false,"name":"Bristlebark Bindings","quality":2},{"slot":"Hands","id":252494,"enchant":false,"name":"Brawler\u0027s Leather Gloves","quality":3},{"slot":"Waist","id":252428,"enchant":false,"name":"Brawler\u0027s Leather Belt","quality":3},{"slot":"Legs","id":7282,"enchant":false,"name":"Light Leather Pants","quality":2},{"slot":"Feet","id":252439,"enchant":false,"name":"Brawler\u0027s Leather Boots","quality":3},{"slot":"Finger","id":12054,"enchant":false,"name":"Demon Band","quality":2},{"slot":"Finger","id":12054,"enchant":false,"name":"Demon Band","quality":2},{"slot":"Main Hand","id":12989,"enchant":false,"name":"Gargoyle\u0027s Bite","quality":3}]},{"name":"Kill","fullName":"Kill Steve","realm":"","class":"rogue","race":"Undead","level":60,"page":"rogue/dps","spec":"Subtlety","specKnown":true,"talents":"00530301-320003-025210231321101151","seen":1797673034,"talentsSeen":1797673034,"link":"https://www.wowsims.com/forever/rogue/dps/?i=gt#eJyTWsIowCJVzcXCcbiJkYuNY3OFRAc7kHcEyGPnmHdBQOIiG5BxeAu/xAJ2ION4P6PEC2ugwuulEn0OQIVbmwWBvGulEiucQNJNjBD9f6cxAskZFwSAZM8DEHlzGsj8nlSJN3xAel0SiGbmeJu0i0nJwMDU2MDYwFDX2MjAwMBY18DI1MjQwMjY0NjI0NDA0NDUEADFCykn","items":[{"slot":"Head","id":16707,"enchant":false,"name":"Shadowcraft Cap","quality":3},{"slot":"Neck","id":15411,"enchant":true,"name":"Mark of Fordring","quality":3},{"slot":"Shoulder","id":16708,"enchant":false,"name":"Shadowcraft Spaulders","quality":3},{"slot":"Back","id":272414,"enchant":true,"name":"Howler\u0027s Furs","quality":3},{"slot":"Chest","id":252483,"enchant":true,"name":"Dawn Armor","quality":4},{"slot":"Wrist","id":18375,"enchant":true,"name":"Bracers of the Eclipse","quality":3},{"slot":"Hands","id":15063,"enchant":true,"name":"Devilsaur Gauntlets","quality":3},{"slot":"Waist","id":278965,"enchant":false,"name":"Lover\u0027s Guile","quality":4},{"slot":"Legs","id":15062,"enchant":true,"name":"Devilsaur Leggings","quality":3},{"slot":"Feet","id":16711,"enchant":true,"name":"Shadowcraft Boots","quality":3},{"slot":"Finger","id":19325,"enchant":false,"name":"Don Julio\u0027s Band","quality":4},{"slot":"Finger","id":272408,"enchant":false,"name":"Cutthroat\u0027s Signet","quality":3},{"slot":"Trinket","id":274444,"enchant":false,"name":"Greater Insignia of the Horde","quality":3},{"slot":"Trinket","id":19289,"enchant":false,"name":"Darkmoon Card: Maelstrom","quality":4},{"slot":"Main Hand","id":12940,"enchant":true,"name":"Dal\u0027Rend\u0027s Sacred Charge","quality":3},{"slot":"Off Hand","id":12590,"enchant":true,"name":"Felstriker","quality":4},{"slot":"Ranged","id":12653,"enchant":false,"name":"Riphook","quality":3}]}]};
+
+const CLASSES = {
+	druid: ['Druid', '#FF7C0A'], hunter: ['Hunter', '#AAD372'], mage: ['Mage', '#3FC7EB'],
+	paladin: ['Paladin', '#F48CBA'], priest: ['Priest', '#FFFFFF'], rogue: ['Rogue', '#FFF468'],
+	shaman: ['Shaman', '#0070DD'], warlock: ['Warlock', '#8788EE'], warrior: ['Warrior', '#C69B6D'],
+};
+const RACES = {
+	Human: 'Human', Dwarf: 'Dwarf', NightElf: 'Night Elf', Gnome: 'Gnome', Orc: 'Orc', Undead: 'Undead',
+	Tauren: 'Tauren', Troll: 'Troll', BloodElf: 'Blood Elf',
+	HighOrderSkyborne: 'High Order Skyborne', WindshaperSkyborne: 'Windshaper Skyborne',
+};
+
+function el(tag, attrs, ...children) {
+	const node = document.createElement(tag);
+	for (const [k, v] of Object.entries(attrs || {})) {
+		if (v == null || v === false) continue;
+		if (k === 'class') node.className = v;
+		else if (k === 'style') node.style.cssText = v;
+		else node.setAttribute(k, v === true ? '' : v);
+	}
+	for (const c of children.flat()) {
+		if (c == null || c === false) continue;
+		node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+	}
+	return node;
+}
+
+function ago(unix) {
+	if (!unix) return 'never';
+	const s = Math.max(0, Date.now() / 1000 - unix);
+	if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
+	if (s < 86400) return Math.round(s / 3600) + ' h ago';
+	const d = Math.round(s / 86400);
+	return d + (d === 1 ? ' day ago' : ' days ago');
+}
+
+function fullDate(unix) {
+	return new Date(unix * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function card(p) {
+	const [className, color] = CLASSES[p.class] || [p.class || '?', '#888'];
+	const specLine = [p.spec || (p.specKnown ? '' : 'Spec unknown'), className].filter(Boolean).join(' ');
+	const details = [p.level ? 'Level ' + p.level : null, RACES[p.race] || p.race].filter(Boolean).join(' · ');
+	const shownName = p.fullName && p.fullName !== p.name ? p.fullName : p.name;
+
+	const badges = el('div', { class: 'badges' },
+		p.talents
+			? el('span', { class: 'badge good', title: 'Talents: ' + p.talents }, 'Talents included')
+			: el('span', { class: 'badge warn', title: "The addon couldn't read this character's talents yet" }, 'No talents, use your own'),
+		p.specKnown ? null : el('span', { class: 'badge warn', title: 'Picked without talents; switch page in WoWSims if wrong' }, 'Spec guessed'),
+		el('span', { class: 'badge' }, (p.items || []).length + '/17 items'),
+	);
+
+	const gear = el('ul', { class: 'gear' }, (p.items || []).map(it =>
+		el('li', {},
+			el('span', { class: 'slot' }, it.slot),
+			el('span', {},
+				el('a', {
+					class: 'q' + (it.quality ?? 1),
+					href: 'https://www.wowhead.com/forever/item=' + it.id,
+					target: '_blank', rel: 'noopener',
+				}, it.name || ('Item ' + it.id)),
+				it.enchant ? el('span', { class: 'ench', title: 'Enchanted' }, '✦') : null,
+			),
+		)));
+
+	return el('article', { class: 'card', style: '--class:' + color },
+		el('div', { class: 'top' },
+			el('div', {},
+				el('h3', { class: 'name' }, shownName),
+				el('div', { class: 'sub' }, specLine),
+				details ? el('div', { class: 'sub' }, details) : null,
+			),
+			el('div', { class: 'seen', title: p.seen ? 'Gear read ' + fullDate(p.seen) : '' }, 'Seen ' + ago(p.seen)),
+		),
+		badges,
+		el('div', { class: 'actions' },
+			el('a', { class: 'btn', href: p.link, target: '_blank', rel: 'noopener' }, 'Open in WoWSims ↗'),
+		),
+		el('details', {}, el('summary', {}, 'Show gear'), gear),
+	);
+}
+
+function render() {
+	const people = (DATA && DATA.people) || [];
+	const q = document.getElementById('search').value.trim().toLowerCase();
+	const cls = document.getElementById('classFilter').value;
+	const sort = document.getElementById('sort').value;
+	let list = people.filter(p =>
+		(!cls || p.class === cls) &&
+		(!q || (p.name || '').toLowerCase().includes(q) || (p.fullName || '').toLowerCase().includes(q)));
+	const byName = (a, b) => (a.name || '').localeCompare(b.name || '');
+	if (sort === 'name') list.sort(byName);
+	else if (sort === 'seen') list.sort((a, b) => (b.seen || 0) - (a.seen || 0) || byName(a, b));
+	else list.sort((a, b) => (a.class || '').localeCompare(b.class || '') || byName(a, b));
+
+	const grid = document.getElementById('grid');
+	grid.replaceChildren(...list.map(card));
+	document.getElementById('empty').hidden = list.length > 0;
+	document.getElementById('count').textContent =
+		list.length === people.length ? people.length + ' raiders' : list.length + ' of ' + people.length;
+	if (window.$WowheadPower && window.$WowheadPower.refreshLinks) window.$WowheadPower.refreshLinks();
+}
+
+function init() {
+	if (DATA && DATA.updated) {
+		document.getElementById('updated').textContent = 'Updated ' + fullDate(DATA.updated);
+	}
+	const present = new Set(((DATA && DATA.people) || []).map(p => p.class));
+	const select = document.getElementById('classFilter');
+	for (const [key, [label]] of Object.entries(CLASSES)) {
+		if (present.has(key)) select.append(el('option', { value: key }, label));
+	}
+	for (const id of ['search', 'classFilter', 'sort']) {
+		document.getElementById(id).addEventListener('input', render);
+	}
+	render();
+}
+init();
+</script>
+<script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+</body>
+</html>
